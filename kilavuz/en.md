@@ -16,7 +16,7 @@ The program works while it is open and stops when you close it. No installation 
 
 ## Quick start {#hizli}
 
-1. Download and unzip, then double-click `Technoscope_DNS_Sunucusu_….exe`. Click **Yes** when asked for administrator rights (needed for the firewall rule).
+1. Download and unzip, then double-click `Technoscope_DNS_Server_….exe`. Click **Yes** when asked for administrator rights (needed for the firewall rule).
 2. Choose the card connected to the broadcast network in **Network card**. The address to enter on the devices appears below it, e.g. `10.0.0.2`.
 3. Keep the **Domain** (`yayin`) or type your own.
 4. Enter names and IPs in **Local names**; if you use NMOS, add the registry in **NMOS registry**.
@@ -29,6 +29,8 @@ The program works while it is open and stops when you close it. No installation 
 - **Network card:** The card the server listens on. With **Answer on all network cards** it works on every card.
 - **Domain:** Added to names without a dot. `camera1` becomes `camera1.yayin`. Don't use `.local`; it is reserved for mDNS.
 - **Start / Stop:** Starts and stops the server. While running, changes to the domain, names, registries and forwarding apply **immediately**; there is no need to stop.
+- **Create desktop shortcut:** Puts a shortcut to the program on the desktop.
+- **Check for updates:** Looks for a new version right away; see [Updates](#guncelleme).
 - Top right: language, ☾ / ☀ theme button and **?** for this manual.
 
 ## Local names {#isimler}
@@ -135,11 +137,13 @@ When it starts, the program checks once on the internet whether a new version ex
 
 - If there is a new version, a yellow link replaces "by Kamil Özgen · Technoscope" in the header: **New version vX.Y available · Update**.
 - Click it and the program asks first. If you click **Yes**, it downloads the new version into the same folder, starts it and deletes the old exe.
+- To check at any time, click **Check for updates** at the bottom. The program tells you if it is up to date or if the internet cannot be reached.
 - The program never installs anything by itself. Nothing changes until you click.
 - If the DNS server is running, stop it first.
 - Your settings are kept.
 - If the program is in a folder it cannot write to, the release page opens in your browser; download the new zip there.
-- If a desktop shortcut points to the old exe, create it again for the new exe (the file name contains the version).
+- A shortcut made with **Create desktop shortcut** points to the new version after an update. If you made a shortcut by hand, create it again (the file name contains the version).
+
 ## Troubleshooting {#sorunlar}
 
 **"Port 53 is in use"**

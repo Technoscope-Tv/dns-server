@@ -16,7 +16,7 @@ Das Programm läuft, solange es geöffnet ist, und stoppt beim Schließen. Keine
 
 ## Schnellstart {#hizli}
 
-1. Zip herunterladen, entpacken und `Technoscope_DNS_Sunucusu_….exe` doppelklicken. Die Frage nach Administratorrechten mit **Ja** beantworten (für die Firewall-Regel).
+1. Zip herunterladen, entpacken und `Technoscope_DNS_Server_….exe` doppelklicken. Die Frage nach Administratorrechten mit **Ja** beantworten (für die Firewall-Regel).
 2. Unter **Netzwerkkarte** die Karte des Sendenetzes wählen. Darunter steht die Adresse, die in den Geräten einzutragen ist, z. B. `10.0.0.2`.
 3. Die **Domäne** (`yayin`) lassen oder eine eigene eintragen.
 4. Unter **Lokale Namen** Namen und IPs eintragen; bei NMOS unter **NMOS-Registry** die Registry hinzufügen.
@@ -29,6 +29,8 @@ Das Programm läuft, solange es geöffnet ist, und stoppt beim Schließen. Keine
 - **Netzwerkkarte:** Die Karte, auf der der Server lauscht. Mit **Auf allen Netzwerkkarten antworten** läuft er auf allen Karten.
 - **Domäne:** Wird an Namen ohne Punkt angehängt. Aus `kamera1` wird `kamera1.yayin`. Nicht `.local` verwenden; diese Domäne ist für mDNS reserviert.
 - **Starten / Stopp:** Startet und stoppt den Server. Im Betrieb gelten Änderungen an Domäne, Namen, Registries und Weiterleitung **sofort**; ein Stopp ist nicht nötig.
+- **Desktop-Verknüpfung erstellen:** Legt eine Verknüpfung zum Programm auf den Desktop.
+- **Nach Updates suchen:** Sucht sofort nach einer neuen Version; siehe [Aktualisierung](#guncelleme).
 - Oben rechts: Sprache, ☾ / ☀ für das Design und **?** für dieses Handbuch.
 
 ## Lokale Namen {#isimler}
@@ -135,11 +137,13 @@ Beim Start prüft das Programm einmal im Internet, ob es eine neue Version gibt.
 
 - Gibt es eine neue Version, erscheint im Kopfbereich statt "by Kamil Özgen · Technoscope" ein gelber Link: **Neue Version vX.Y verfügbar · Aktualisieren**.
 - Nach einem Klick fragt das Programm nach. Mit **Ja** lädt es die neue Version in denselben Ordner, startet sie und löscht die alte exe.
+- Jederzeit prüfen: unten auf **Nach Updates suchen** klicken. Das Programm meldet auch, wenn es aktuell ist oder das Internet nicht erreichbar ist.
 - Das Programm installiert nie etwas von selbst. Ohne Klick ändert sich nichts.
 - Läuft der DNS-Server, ihn zuerst stoppen.
 - Ihre Einstellungen bleiben erhalten.
 - Liegt das Programm in einem Ordner ohne Schreibrecht, öffnet sich die Release-Seite im Browser; dort die neue Zip-Datei laden.
-- Zeigt eine Desktop-Verknüpfung auf die alte exe, die Verknüpfung für die neue exe neu anlegen (der Dateiname enthält die Version).
+- Eine mit **Desktop-Verknüpfung erstellen** angelegte Verknüpfung zeigt nach dem Update auf die neue Version. Eine selbst angelegte Verknüpfung neu anlegen (der Dateiname enthält die Version).
+
 ## Fehlerbehebung {#sorunlar}
 
 **„Port 53 ist belegt“**

@@ -16,7 +16,7 @@ Program açıkken çalışır, kapatınca durur. Kurulum gerekmez.
 
 ## Hızlı başlangıç {#hizli}
 
-1. Zip'i indirin, açın, `Technoscope_DNS_Sunucusu_….exe` dosyasına çift tıklayın. Yönetici izni sorulursa **Evet** deyin (güvenlik duvarı kuralı için).
+1. Zip'i indirin, açın, `Technoscope_DNS_Server_….exe` dosyasına çift tıklayın. Yönetici izni sorulursa **Evet** deyin (güvenlik duvarı kuralı için).
 2. **Ağ kartı** listesinden yayın ağına bağlı kartı seçin. Altında cihazlara yazılacak adres görünür, ör. `10.0.0.2`.
 3. **Alan adı** kutusunu bırakın (`yayin`) ya da kendi adınızı yazın.
 4. **Yerel isimler** sekmesinde isim ve IP'leri girin; NMOS kullanıyorsanız **NMOS registry** sekmesinde registry'yi ekleyin.
@@ -29,6 +29,8 @@ Program açıkken çalışır, kapatınca durur. Kurulum gerekmez.
 - **Ağ kartı:** Sunucunun dinleyeceği kart. **Tüm ağ kartlarında cevap ver** işaretlenirse bütün kartlarda çalışır.
 - **Alan adı:** Noktasız isimlere eklenen ek. `kamera1` yazarsanız tam adı `kamera1.yayin` olur. `.local` kullanmayın; o mDNS'e ayrılmıştır.
 - **Başlat / Durdur:** Sunucuyu açar ve kapatır. Çalışırken alan adı, isimler, registry ve iletme ayarları **hemen** geçerli olur; durdurmanız gerekmez.
+- **Masaüstüne kısayol oluştur:** Masaüstüne programı açan bir kısayol koyar.
+- **Güncellemeleri denetle:** Yeni sürüm olup olmadığına hemen bakar; bkz. [Güncelleme](#guncelleme).
 - Sağ üstte dil seçimi, ☾ / ☀ tema düğmesi ve **?** ile bu kılavuz.
 
 ## Yerel isimler {#isimler}
@@ -135,11 +137,13 @@ Program açılışta internetten yeni sürüm olup olmadığına bir kez bakar. 
 
 - Yeni sürüm varsa başlıkta "by Kamil Özgen · Technoscope" yazısının yerinde sarı bir bağlantı çıkar: **Yeni sürüm vX.Y hazır · Güncelle**.
 - Bağlantıya basınca program onay ister. **Evet** derseniz yeni sürümü indirir, aynı klasöre koyar, yeni sürümü açar ve eski exe'yi siler.
+- İstediğiniz an bakmak için alttaki **Güncellemeleri denetle** düğmesine basın. Program güncelse ya da internete ulaşılamıyorsa bunu söyler.
 - Program kendiliğinden hiçbir şey kurmaz. Siz basmadıkça bir şey değişmez.
 - DNS sunucusu çalışıyorsa önce durdurun.
 - Ayarlarınız korunur.
 - Program yazılamayan bir klasördeyse sürüm sayfası tarayıcıda açılır; yeni zip'i oradan indirin.
-- Masaüstü kısayolu eski exe'yi gösteriyorsa yeni exe için kısayolu yeniden oluşturun (dosya adında sürüm numarası var).
+- **Masaüstüne kısayol oluştur** ile yapılan kısayol güncellemeden sonra kendiliğinden yeni sürümü gösterir. Elle yaptığınız bir kısayol varsa yeniden oluşturun (dosya adında sürüm numarası var).
+
 ## Sorun giderme {#sorunlar}
 
 **"53 numaralı port kullanımda"**
