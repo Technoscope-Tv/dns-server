@@ -137,7 +137,7 @@ Beim Start prüft das Programm einmal im Internet, ob es eine neue Version gibt.
 
 - Gibt es eine neue Version, erscheint im Kopfbereich statt "by Kamil Özgen · Technoscope" ein gelber Link: **Neue Version vX.Y verfügbar · Aktualisieren**.
 - Nach einem Klick fragt das Programm nach. Mit **Ja** lädt es die neue Version in denselben Ordner, startet sie und löscht die alte exe.
-- Jederzeit prüfen: unten auf **Nach Updates suchen** klicken. Das Programm meldet auch, wenn es aktuell ist oder das Internet nicht erreichbar ist.
+- Jederzeit prüfen: im Kopfbereich links neben **Kontakt** auf **Nach Updates suchen** klicken. Das Programm meldet auch, wenn es aktuell ist oder das Internet nicht erreichbar ist.
 - Das Programm installiert nie etwas von selbst. Ohne Klick ändert sich nichts.
 - Läuft der DNS-Server, ihn zuerst stoppen.
 - Ihre Einstellungen bleiben erhalten.

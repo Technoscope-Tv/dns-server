@@ -137,7 +137,7 @@ When it starts, the program checks once on the internet whether a new version ex
 
 - If there is a new version, a yellow link replaces "by Kamil Özgen · Technoscope" in the header: **New version vX.Y available · Update**.
 - Click it and the program asks first. If you click **Yes**, it downloads the new version into the same folder, starts it and deletes the old exe.
-- To check at any time, click **Check for updates** at the bottom. The program tells you if it is up to date or if the internet cannot be reached.
+- To check at any time, click **Check for updates** in the header, left of **Contact**. The program tells you if it is up to date or if the internet cannot be reached.
 - The program never installs anything by itself. Nothing changes until you click.
 - If the DNS server is running, stop it first.
 - Your settings are kept.

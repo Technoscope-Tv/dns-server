@@ -26,8 +26,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Yayın sahası ve NMOS / ST 2110 ağları için DNS sunucusu")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
 
 namespace Technoscope
 {
@@ -1571,8 +1571,8 @@ namespace Technoscope
             return maj > bu.Major || (maj == bu.Major && min > bu.Minor) ? maj + "." + min : null;
         }
 
-        // "Güncellemeleri denetle" düğmesi: sonucu her durumda söyler; yeni sürüm varsa indirmeyi sorar
-        public static void Denetle(Form f, Button dugme, string baslik)
+        // Başlıktaki "Güncellemeleri denetle" bağlantısı: sonucu her durumda söyler; yeni sürüm varsa indirmeyi sorar
+        public static void Denetle(Form f, Control dugme, string baslik)
         {
             if (indiriliyor) return;
             string yazi = dugme.Text;
@@ -1953,9 +1953,6 @@ namespace Technoscope
             var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung erstellen"), Location = new Point(12, 842), Size = new Size(214, 32), FlatStyle = FlatStyle.System };
             btnKisayol.Click += (o, e) => Kisayol.Olustur(this, Baslik);
             Controls.Add(btnKisayol);
-            var btnDenetle = new Button { Text = Dil.T("Güncellemeleri denetle", "Check for updates", "Nach Updates suchen"), Location = new Point(234, 842), Size = new Size(180, 32), FlatStyle = FlatStyle.System };
-            btnDenetle.Click += (o, e) => Guncelleme.Denetle(this, btnDenetle, Baslik);
-            Controls.Add(btnDenetle);
             var btnKapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(604, 842), Size = new Size(104, 32), FlatStyle = FlatStyle.System };
             btnKapat.Click += (o, e) => Close();
             Controls.Add(btnKapat);
@@ -2823,6 +2820,11 @@ namespace Technoscope
             ipucu.SetToolTip(lnkGit, Dil.T("Yeni sürümler", "New versions", "Neue Versionen"));
             header.Controls.Add(lnkGit);
             lnkGit.Left = lnkMail.Right + 4;
+            // Diğer Technoscope programlarındaki gibi: İletişim'in solunda
+            var lnkDenetle = new LinkLabel { Text = Dil.T("Güncellemeleri denetle", "Check for updates", "Nach Updates suchen"), AutoSize = true, Location = new Point(x0, 88), BackColor = Koyu, LinkColor = AcikMavi, ActiveLinkColor = Color.White, LinkBehavior = LinkBehavior.HoverUnderline, Font = new Font("Segoe UI", 9f) };
+            lnkDenetle.LinkClicked += (o, e) => Guncelleme.Denetle(this, lnkDenetle, Baslik);
+            header.Controls.Add(lnkDenetle);
+            lnkDenetle.Left = x0 - lnkDenetle.PreferredWidth - 14;
         }
 
         void MailAc()

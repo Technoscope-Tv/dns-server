@@ -137,7 +137,7 @@ Program açılışta internetten yeni sürüm olup olmadığına bir kez bakar. 
 
 - Yeni sürüm varsa başlıkta "by Kamil Özgen · Technoscope" yazısının yerinde sarı bir bağlantı çıkar: **Yeni sürüm vX.Y hazır · Güncelle**.
 - Bağlantıya basınca program onay ister. **Evet** derseniz yeni sürümü indirir, aynı klasöre koyar, yeni sürümü açar ve eski exe'yi siler.
-- İstediğiniz an bakmak için alttaki **Güncellemeleri denetle** düğmesine basın. Program güncelse ya da internete ulaşılamıyorsa bunu söyler.
+- İstediğiniz an bakmak için başlıkta, **İletişim**'in solundaki **Güncellemeleri denetle** bağlantısına basın. Program güncelse ya da internete ulaşılamıyorsa bunu söyler.
 - Program kendiliğinden hiçbir şey kurmaz. Siz basmadıkça bir şey değişmez.
 - DNS sunucusu çalışıyorsa önce durdurun.
 - Ayarlarınız korunur.
