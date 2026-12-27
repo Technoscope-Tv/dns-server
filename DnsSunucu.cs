@@ -14,6 +14,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -26,8 +27,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Yayın sahası ve NMOS / ST 2110 ağları için DNS sunucusu")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
 
 namespace Technoscope
 {
@@ -1121,7 +1122,7 @@ namespace Technoscope
 
         KilavuzForm()
         {
-            Text = Dil.T("Kılavuz", "Manual", "Handbuch") + " · " + AnaForm.Baslik;
+            Text = Dil.T("Kılavuz", "Manual", "Handbuch") + " · " + AnaForm.KisaAd;
             StartPosition = FormStartPosition.CenterScreen;
             Size = new Size(860, Math.Min(820, Screen.PrimaryScreen.WorkingArea.Height - 40));
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -1284,6 +1285,30 @@ namespace Technoscope
                     kontrol(string.Equals(Kisayol.Hedef(kl), ke, StringComparison.OrdinalIgnoreCase), "Kısayol: Türkçe harfli yol, üzerine yazma");
                 }
                 finally { try { Directory.Delete(kd, true); } catch { } }
+                string kk = Path.Combine(Path.GetTempPath(), "Ad " + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(kk);
+                try
+                {
+                    string eskiL = Path.Combine(kk, "Technoscope DNS Server.lnk"), yeniL = Path.Combine(kk, "DNS Server.lnk");
+                    Kisayol.Yaz(eskiL, Application.ExecutablePath); Kisayol.Adlandir(kk);
+                    kontrol(!File.Exists(eskiL) && File.Exists(yeniL), "Kısayol: eski ad \"DNS Server\" olur");
+                    Kisayol.Yaz(eskiL, Application.ExecutablePath); Kisayol.Adlandir(kk);
+                    kontrol(!File.Exists(eskiL) && File.Exists(yeniL), "Kısayol: ikinci kısayol kalmaz");
+                }
+                finally { try { Directory.Delete(kk, true); } catch { } }
+                kontrol(AnaForm.TepsiyeGider(CloseReason.UserClosing, true, false, false) && !AnaForm.TepsiyeGider(CloseReason.UserClosing, false, false, false)
+                    && !AnaForm.TepsiyeGider(CloseReason.WindowsShutDown, true, false, false) && !AnaForm.TepsiyeGider(CloseReason.ApplicationExitCall, true, false, false)
+                    && !AnaForm.TepsiyeGider(CloseReason.UserClosing, true, true, false) && !AnaForm.TepsiyeGider(CloseReason.UserClosing, true, false, true), "Çarpı yalnız seçiliyse saatin yanına küçültür");
+                if (Program.IsAdmin())
+                {
+                    var eskiGorev = WindowsBaslat.Gorev; WindowsBaslat.Gorev = "Technoscope DNS Server (test)";
+                    try
+                    {
+                        WindowsBaslat.Ayarla(true); string yol = WindowsBaslat.Kayitli(); WindowsBaslat.Ayarla(false);
+                        kontrol(string.Equals(yol, Application.ExecutablePath, StringComparison.OrdinalIgnoreCase) && WindowsBaslat.Kayitli() == null, "Windows ile başlat: görev açılıp kapanır (" + yol + ")");
+                    }
+                    finally { WindowsBaslat.Gorev = eskiGorev; }
+                }
                 var sv = new Version(1, 5, 0, 0);
                 kontrol(Guncelleme.YeniSurumu("{\"tag_name\": \"v1.10\"}", sv) == "1.10" && Guncelleme.YeniSurumu("{\"tag_name\":\"v2.0\"}", sv) == "2.0" &&
                         Guncelleme.YeniSurumu("{\"tag_name\":\"v1.5\"}", sv) == null && Guncelleme.YeniSurumu("{\"tag_name\":\"v1.4\"}", sv) == null, "Güncelleme: sürüm karşılaştırma");
@@ -1397,7 +1422,22 @@ namespace Technoscope
             void SetPath([MarshalAs(UnmanagedType.LPWStr)] string dosya);
         }
 
-        public static string Dosya { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Technoscope DNS Server.lnk"); } }
+        public const string Ad = "DNS Server", EskiAd = "Technoscope DNS Server";
+        static string Masaustu { get { return Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory); } }
+        public static string Dosya { get { return Path.Combine(Masaustu, Ad + ".lnk"); } }
+
+        // v2.0: eski adlı kısayol yeni adı alır; masaüstünde ikinci kısayol kalmaz
+        public static void Adlandir(string klasor = null)
+        {
+            try
+            {
+                klasor = klasor ?? Masaustu;
+                string eski = Path.Combine(klasor, EskiAd + ".lnk"), yeni = Path.Combine(klasor, Ad + ".lnk");
+                if (!File.Exists(eski)) return;
+                if (File.Exists(yeni)) File.Delete(eski); else File.Move(eski, yeni);
+            }
+            catch { }
+        }
 
         public static void Yaz(string lnk, string exe)
         {
@@ -1407,7 +1447,7 @@ namespace Technoscope
                 k.SetPath(exe);
                 k.SetWorkingDirectory(Path.GetDirectoryName(exe));
                 k.SetIconLocation(exe, 0);
-                k.SetDescription("Technoscope DNS Server");
+                k.SetDescription(Ad);
                 ((System.Runtime.InteropServices.ComTypes.IPersistFile)k).Save(lnk, true);
             }
             finally { Marshal.FinalReleaseComObject(k); }
@@ -1440,13 +1480,86 @@ namespace Technoscope
         {
             try
             {
+                Adlandir();
                 Yaz(Dosya, Application.ExecutablePath);
-                MessageBox.Show(f, Dil.T("Masaüstüne kısayol oluşturuldu.", "Desktop shortcut created.", "Desktop-Verknüpfung wurde erstellt."), baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(f, Dil.T("Masaüstüne \"DNS Server\" kısayolu kondu.", "\"DNS Server\" shortcut placed on the desktop.", "Verknüpfung \"DNS Server\" auf dem Desktop angelegt."), baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(f, Dil.T("Kısayol oluşturulamadı:\n", "The shortcut could not be created:\n", "Die Verknüpfung konnte nicht erstellt werden:\n") + ex.Message, baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+    }
+
+    // ================= Windows ile başlat =================
+    // Program yönetici izni istediği için kayıt defteri (Run) yerine zamanlanmış görev: her açılışta izin sorulmaz
+    static class WindowsBaslat
+    {
+        public static string Gorev = "Technoscope DNS Server";
+        public const string Arg = "--acilis";   // programı Windows'un açtığını belli eder
+
+        static int Calistir(string arg, StringBuilder cikti)
+        {
+            var bilgi = new ProcessStartInfo("schtasks.exe", arg) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            if (cikti != null) bilgi.StandardOutputEncoding = Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
+            using (var p = Process.Start(bilgi))
+            {
+                p.ErrorDataReceived += (o, e) => { };
+                p.BeginErrorReadLine();
+                string c = p.StandardOutput.ReadToEnd();
+                p.WaitForExit();
+                if (cikti != null) cikti.Append(c);
+                return p.ExitCode;
+            }
+        }
+
+        // Görevdeki program yolu; görev yoksa null
+        public static string Kayitli()
+        {
+            try
+            {
+                var sb = new StringBuilder();
+                if (Calistir("/query /tn \"" + Gorev + "\" /xml", sb) != 0) return null;
+                var m = Regex.Match(sb.ToString(), "<Command>(.*?)</Command>");
+                return m.Success ? WebUtility.HtmlDecode(m.Groups[1].Value).Trim('"') : null;
+            }
+            catch { return null; }
+        }
+
+        public static string Xml(string exe, string kullanici)
+        {
+            Func<string, string> k = System.Security.SecurityElement.Escape;
+            return "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">" +
+                "<RegistrationInfo><Author>Technoscope</Author><Description>Technoscope DNS Server</Description></RegistrationInfo>" +
+                "<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + k(kullanici) + "</UserId></LogonTrigger></Triggers>" +
+                "<Principals><Principal id=\"Author\"><UserId>" + k(kullanici) + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>" +
+                "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>" +
+                "<AllowHardTerminate>true</AllowHardTerminate><Enabled>true</Enabled><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Priority>5</Priority></Settings>" +
+                "<Actions Context=\"Author\"><Exec><Command>" + k(exe) + "</Command><Arguments>" + Arg + "</Arguments><WorkingDirectory>" + k(Path.GetDirectoryName(exe)) + "</WorkingDirectory></Exec></Actions></Task>";
+        }
+
+        public static void Ayarla(bool ac)
+        {
+            if (!ac)
+            {
+                if (Kayitli() != null && Calistir("/delete /f /tn \"" + Gorev + "\"", null) != 0) throw new Exception("schtasks /delete");
+                return;
+            }
+            string xml = Path.Combine(Path.GetTempPath(), "technoscope-dns-gorev.xml");
+            File.WriteAllText(xml, Xml(Application.ExecutablePath, WindowsIdentity.GetCurrent().Name), Encoding.Unicode);
+            try { if (Calistir("/create /f /tn \"" + Gorev + "\" /xml \"" + xml + "\"", null) != 0) throw new Exception("schtasks /create"); }
+            finally { try { File.Delete(xml); } catch { } }
+        }
+
+        // Güncelleme exe'nin adını değiştirir: görev eski ya da artık olmayan dosyayı gösteriyorsa bu exe'ye çevrilir
+        public static void Duzelt(string eski)
+        {
+            try
+            {
+                var yol = Kayitli(); if (yol == null) return;
+                if (!File.Exists(yol) || eski != null && string.Equals(yol, eski, StringComparison.OrdinalIgnoreCase)) Ayarla(true);
+            }
+            catch { }
         }
     }
 
@@ -1473,6 +1586,11 @@ namespace Technoscope
         {
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "--eskisini-sil");
+            if (!TestModu())
+            {
+                Kisayol.Adlandir();
+                WindowsBaslat.Duzelt(i >= 0 && i + 1 < args.Length ? args[i + 1] : null);
+            }
             if (i < 0 || i + 1 >= args.Length) return;
             string eski = args[i + 1];
             if (string.Equals(Path.GetFullPath(eski), Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase)) return;
@@ -1698,6 +1816,7 @@ namespace Technoscope
     static class Program
     {
         public static bool Yeniden, Yetkisiz;
+        public static bool Acilista;  // programı Windows açtı
         public static Point? SonKonum;
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
@@ -1706,6 +1825,7 @@ namespace Technoscope
         {
             if (args.Length > 0 && args[0] == "--selftest") return Test.Calistir(args.Length > 1 ? args[1] : "selftest.txt");
             if (args.Length > 0 && args[0] == "--ekran") return EkranGoruntusu(args);
+            if (args.Length == 0 && AnaForm.TepsidekiniGoster()) return 0;   // saatin yanında duran program varsa o açılır
             Dil.Yukle(AnaForm.AyarDosyasi);
             if (!IsAdmin())
             {
@@ -1717,6 +1837,7 @@ namespace Technoscope
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Tema.Yukle(AnaForm.AyarDosyasi);
+            Acilista = args.Contains(WindowsBaslat.Arg);
             Guncelleme.EskiyiSil();
             do { Yeniden = false; Application.Run(new AnaForm()); } while (Yeniden);
             return 0;
@@ -1742,7 +1863,7 @@ namespace Technoscope
                 using (var f = new AnaForm { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0), ShowInTaskbar = false })
                 {
                     f.Show();
-                    f.ClientSize = new Size(720, 884);
+                    f.ClientSize = new Size(720, 958);
                     f.SekmeSec(sekme);
                     for (int i = 0; i < 30; i++) { Application.DoEvents(); Thread.Sleep(20); }
                     f.CizimeHazirla();
@@ -1798,6 +1919,7 @@ namespace Technoscope
             catch { return appdata; }
         }
         public static string Baslik { get { return "Technoscope DNS Server"; } }
+        public const string KisaAd = "DNS Server";
         const string KuralAdi = "Technoscope DNS Server";
         const string EskiKuralAdi = "Technoscope DNS Server"; // v1.2 ve öncesi
 
@@ -1827,13 +1949,15 @@ namespace Technoscope
         bool yukleniyor;
         // DHCP Sunucusu'ndan gelen isimler
         CheckBox chkDhcp;
+        // Kapanış ve açılış
+        CheckBox chkTepsi, chkBaslat, chkSaat; NotifyIcon tepsi; EventWaitHandle goster; System.Windows.Forms.Timer gosterSaat; bool cikiliyor, sonCalisiyor;
         List<YerelIsim> dhcpIsimler = new List<YerelIsim>();
         HashSet<string> dhcpBilinen = new HashSet<string>();
         DateTime dhcpZaman = DateTime.MinValue, dhcpOkuma = DateTime.MinValue;
 
         public AnaForm()
         {
-            Text = Baslik + " v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2);
+            Text = KisaAd;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             if (Program.SonKonum.HasValue) { StartPosition = FormStartPosition.Manual; Location = Program.SonKonum.Value; }
@@ -1842,7 +1966,7 @@ namespace Technoscope
             Font = new Font("Segoe UI", 9.5f);
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96f, 96f);
-            ClientSize = new Size(720, 884);
+            ClientSize = new Size(720, 958);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
             // ---- Başlık ----
@@ -1952,10 +2076,21 @@ namespace Technoscope
             Controls.Add(lblAltDurum);
             var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung erstellen"), Location = new Point(12, 842), Size = new Size(214, 32), FlatStyle = FlatStyle.System };
             btnKisayol.Click += (o, e) => Kisayol.Olustur(this, Baslik);
+            new ToolTip().SetToolTip(btnKisayol, Dil.T("Masaüstüne \"DNS Server\" adlı kısayol koy. Güncellemeden sonra kısayol kendiliğinden yeni sürümü açar.",
+                "Put a shortcut named \"DNS Server\" on the desktop. After an update it opens the new version by itself.",
+                "Legt die Verknüpfung \"DNS Server\" auf den Desktop. Nach einem Update öffnet sie von selbst die neue Version."));
             Controls.Add(btnKisayol);
             var btnKapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(604, 842), Size = new Size(104, 32), FlatStyle = FlatStyle.System };
-            btnKapat.Click += (o, e) => Close();
+            btnKapat.Click += (o, e) => { cikiliyor = true; Close(); };
             Controls.Add(btnKapat);
+
+            chkTepsi = new CheckBox { Text = Dil.T("Çarpıya basınca kapanmasın, saatin yanında çalışsın", "Close button keeps it running next to the clock", "Schließen: neben der Uhr weiterlaufen"), Location = new Point(14, 884), AutoSize = true };
+            chkTepsi.CheckedChanged += (o, e) => { if (!yukleniyor) AyarlariKaydet(); };
+            chkBaslat = new CheckBox { Text = Dil.T("Windows ile başlat", "Start with Windows", "Mit Windows starten"), Location = new Point(14, 908), AutoSize = true, Checked = !Demo && WindowsBaslat.Kayitli() != null };
+            chkBaslat.CheckedChanged += (o, e) => BaslatAyarla();
+            chkSaat = new CheckBox { Text = Dil.T("Windows açılışında saatin yanında başlasın", "At Windows start, stay next to the clock", "Beim Windows-Start neben der Uhr starten"), Location = new Point(14, 932), AutoSize = true };
+            chkSaat.CheckedChanged += (o, e) => { if (!yukleniyor) AyarlariKaydet(); };
+            Controls.AddRange(new Control[] { chkTepsi, chkBaslat, chkSaat });
 
             zamanlayici = new System.Windows.Forms.Timer { Interval = 300 };
             int tik = 0;
@@ -1964,11 +2099,23 @@ namespace Technoscope
 
             AyarlariYukle();
             FormClosing += Kapaniyor;
+            FormClosed += (o, e) => TepsiKaldir();
+            if (Program.Acilista && !Demo)
+            {
+                Program.Acilista = false;
+                bool gizli = chkSaat.Checked, sunucu = sonCalisiyor;
+                if (gizli) Opacity = 0;   // pencere görünüp kaybolmasın
+                Shown += (o, e) => BeginInvoke((Action)(() =>
+                {
+                    if (gizli) { TepsiyeKucult(); Opacity = 1; }
+                    if (sunucu) SunucuyuGeriBaslat();
+                }));
+            }
             // Küçük ekranlarda (ör. 1366×768) pencere ekrana sığsın: yükseklik kısalır, kaydırma çubuğu çıkar
             if (!Demo)
             {
                 int bos = Screen.FromPoint(Cursor.Position).WorkingArea.Height - (Height - ClientSize.Height) - 8;
-                if (bos < 884) { AutoScroll = true; AutoScrollMinSize = new Size(720, 884); ClientSize = new Size(720 + SystemInformation.VerticalScrollBarWidth, Math.Max(400, bos)); }
+                if (bos < 958) { AutoScroll = true; AutoScrollMinSize = new Size(720, 958); ClientSize = new Size(720 + SystemInformation.VerticalScrollBarWidth, Math.Max(400, bos)); }
             }
             if (Program.Yetkisiz) AltDurum(Dil.T("Yönetici izni yok: güvenlik duvarı kuralı eklenemez, cihazların sorguları engellenebilir.", "No administrator rights: the firewall rule cannot be added, device queries may be blocked.", "Keine Administratorrechte: Firewall-Regel fehlt, Geräteanfragen können blockiert werden."), Tema.Turuncu);
         }
@@ -2508,7 +2655,7 @@ namespace Technoscope
 
         async void BaslatDurdur()
         {
-            if (Srv != null) { Durdur(Dil.T("Sunucu durduruldu.", "Server stopped.", "Server gestoppt."), Metin); return; }
+            if (Srv != null) { Durdur(Dil.T("Sunucu durduruldu.", "Server stopped.", "Server gestoppt."), Metin); sonCalisiyor = false; AyarlariKaydet(); return; }
             string alan = Bolge.Temiz(txtAlan.Text);
             if (!Ag.GecerliAd(alan)) { Durum(Dil.T("Geçerli bir alan adı yazın (ör. yayin).", "Enter a valid domain (e.g. yayin).", "Gültige Domäne eingeben (z. B. yayin)."), Kirmizi); return; }
 
@@ -2555,6 +2702,7 @@ namespace Technoscope
                 }
                 Srv = srv;
                 Kilitle(true);
+                sonCalisiyor = true; AyarlariKaydet();
                 string adr = adres.Equals(IPAddress.Any) ? Dil.T("tüm kartlarda", "on all cards", "auf allen Karten") : adres.ToString();
                 Durum(Dil.T("✓ Çalışıyor: ", "✓ Running: ", "✓ Läuft: ") + adr + ":53  ·  " + alan + "  ·  " + (rbIlet.Checked ? Dil.T("iletme: ", "forwarding: ", "Weiterleitung: ") + ust : Dil.T("kapalı ağ", "closed network", "geschlossenes Netz")), Yesil);
 
@@ -2611,13 +2759,97 @@ namespace Technoscope
         void Kapaniyor(object o, FormClosingEventArgs e)
         {
             if (Demo) return;
+            if (TepsiyeGider(e.CloseReason, chkTepsi.Checked, Program.Yeniden, cikiliyor)) { e.Cancel = true; AyarlariKaydet(); TepsiyeKucult(); return; }
             if (Srv != null && !Program.Yeniden)
             {
-                if (MessageBox.Show(this, Dil.T("DNS sunucusu çalışıyor. Durdurulup kapatılsın mı?", "The DNS server is running. Stop it and close?", "Der DNS-Server läuft. Stoppen und schließen?"),
-                    Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { e.Cancel = true; return; }
+                // Saatin yanındayken Windows kapanıyorsa soru sorulmaz
+                bool sorma = e.CloseReason == CloseReason.WindowsShutDown && !Visible;
+                if (!sorma && MessageBox.Show(this, Dil.T("DNS sunucusu çalışıyor. Durdurulup kapatılsın mı?", "The DNS server is running. Stop it and close?", "Der DNS-Server läuft. Stoppen und schließen?"),
+                    Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { e.Cancel = true; cikiliyor = false; return; }
                 Durdur(Dil.T("Sunucu durduruldu.", "Server stopped.", "Server gestoppt."), Metin);
             }
             AyarlariKaydet();
+        }
+
+        // ---- Saatin yanındaki simge ----
+        // Yalnız kullanıcının çarpısı küçültür: güncelleme, Windows'un kapanması ve dil / tema yenilemesi kapatır
+        internal static bool TepsiyeGider(CloseReason neden, bool secili, bool yeniliyor, bool cikis) { return secili && neden == CloseReason.UserClosing && !yeniliyor && !cikis; }
+
+        const string GosterAdi = "TechnoscopeDnsServer.Goster";
+        void TepsiyeKucult()
+        {
+            Hide();
+            if (tepsi == null)
+            {
+                var menu = new ContextMenuStrip();
+                menu.Items.Add(Dil.T("Programı aç", "Open", "Öffnen"), null, (o, e) => AnaGoster());
+                menu.Items.Add(Dil.T("Çıkış", "Exit", "Beenden"), null, (o, e) => { cikiliyor = true; Close(); });
+                tepsi = new NotifyIcon { Icon = Icon ?? SystemIcons.Application, Text = KisaAd, ContextMenuStrip = menu, Visible = true };
+                tepsi.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) AnaGoster(); };
+            }
+            if (goster != null) return;
+            // Kısayol yeniden tıklanırsa ikinci bir program açılmaz, bu pencere gelir.
+            // Program yönetici olarak çalıştığı için olay bu kullanıcıya açıkça izinli oluşturulur.
+            try
+            {
+                var izin = new EventWaitHandleSecurity();
+                izin.AddAccessRule(new EventWaitHandleAccessRule(WindowsIdentity.GetCurrent().User, EventWaitHandleRights.FullControl, AccessControlType.Allow));
+                bool yeni;
+                goster = new EventWaitHandle(false, EventResetMode.AutoReset, GosterAdi, out yeni, izin);
+            }
+            catch { return; }
+            gosterSaat = new System.Windows.Forms.Timer { Interval = 300 };
+            gosterSaat.Tick += (o, e) => { if (goster != null && goster.WaitOne(0)) AnaGoster(); };
+            gosterSaat.Start();
+        }
+        void AnaGoster()
+        {
+            Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            Activate(); TepsiKaldir();
+        }
+        void TepsiKaldir()
+        {
+            if (gosterSaat != null) { gosterSaat.Dispose(); gosterSaat = null; }
+            if (goster != null) { goster.Close(); goster = null; }
+            if (tepsi == null) return;
+            var menu = tepsi.ContextMenuStrip;
+            tepsi.Visible = false; tepsi.Dispose(); tepsi = null;
+            if (menu != null && IsHandleCreated && !IsDisposed) BeginInvoke((Action)menu.Dispose);   // menü kendi tıklaması bitmeden atılmasın
+        }
+        internal static bool TepsidekiniGoster()
+        {
+            try { using (var h = EventWaitHandle.OpenExisting(GosterAdi, EventWaitHandleRights.Modify | EventWaitHandleRights.Synchronize)) h.Set(); return true; }
+            catch { return false; }
+        }
+
+        void BaslatAyarla()
+        {
+            if (yukleniyor) return;
+            try { WindowsBaslat.Ayarla(chkBaslat.Checked); }
+            catch (Exception ex)
+            {
+                AltDurum(Dil.T("Ayarlanamadı: ", "Could not set: ", "Konnte nicht eingestellt werden: ") + ex.Message, Tema.Turuncu);
+                yukleniyor = true; chkBaslat.Checked = !chkBaslat.Checked; yukleniyor = false;
+            }
+        }
+
+        // Windows açılışında: son seferde çalışan sunucu yeniden başlar. Ağ kartı geç hazır olabilir: 2 dakika beklenir.
+        void SunucuyuGeriBaslat()
+        {
+            int kalan = 60;
+            var bekle = new System.Windows.Forms.Timer { Interval = 2000 };
+            Action dene = () =>
+            {
+                if (Srv != null) { bekle.Stop(); return; }
+                var n = chkHepsi.Checked ? null : Taze();
+                bool hazir = chkHepsi.Checked || n != null && n.OperationalStatus == OperationalStatus.Up && KartAdresi(n) != null;
+                if (!hazir && --kalan > 0) return;
+                bekle.Stop();
+                BaslatDurdur();
+            };
+            bekle.Tick += (o, e) => dene();
+            bekle.Start();
+            dene();
         }
 
         // ---- Ayar dosyası (exe yanında DnsSunucu.ini) ----
@@ -2650,6 +2882,9 @@ namespace Technoscope
             txtAlan.Text = al("alan", "yayin");
             chkEski.Checked = al("eski", "1") == "1";
             chkDhcp.Checked = al("dhcp", "1") == "1";
+            chkTepsi.Checked = al("tepsi", "0") == "1";
+            chkSaat.Checked = al("acilistepsi", "0") == "1";
+            sonCalisiyor = al("calisiyor", "0") == "1";
             UstListesi();
             cmbUst.Text = al("ust", "1.1.1.1");
             rbKapali.Checked = al("kapali", "0") == "1"; rbIlet.Checked = !rbKapali.Checked;
@@ -2675,7 +2910,8 @@ namespace Technoscope
                 {
                     "; Technoscope DNS Server", "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri(),
                     "N|kart|" + SeciliId(), "N|hepsi|" + (chkHepsi.Checked ? "1" : "0"), "N|alan|" + Tmz(Bolge.Temiz(txtAlan.Text)), "N|eski|" + (chkEski.Checked ? "1" : "0"), "N|dhcp|" + (chkDhcp.Checked ? "1" : "0"),
-                    "N|ust|" + Tmz(UstAdres()), "N|kapali|" + (rbKapali.Checked ? "1" : "0"), "N|zaman|" + nZaman.Value, "N|sekme|" + sekmeNo
+                    "N|ust|" + Tmz(UstAdres()), "N|kapali|" + (rbKapali.Checked ? "1" : "0"), "N|zaman|" + nZaman.Value, "N|sekme|" + sekmeNo,
+                    "N|tepsi|" + (chkTepsi.Checked ? "1" : "0"), "N|acilistepsi|" + (chkSaat.Checked ? "1" : "0"), "N|calisiyor|" + (sonCalisiyor ? "1" : "0")
                 };
                 foreach (var i in Isimler()) l.Add("ISIM|" + Tmz(i.Ad) + "|" + Tmz(i.Ip) + "|" + Tmz(i.Not));
                 foreach (var r in regler) l.Add("REG|" + Tmz(r.Ad) + "|" + Tmz(r.Host) + "|" + Tmz(r.Ip) + "|" + r.KayitPort + "|" + r.SorguPort + "|" + r.Proto + "|" + Tmz(r.Surum) + "|" + (r.Auth ? "1" : "0") + "|" + r.Pri);

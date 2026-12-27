@@ -33,6 +33,12 @@ Program açıkken çalışır, kapatınca durur. Kurulum gerekmez.
 - **Güncellemeleri denetle:** Yeni sürüm olup olmadığına hemen bakar; bkz. [Güncelleme](#guncelleme).
 - Sağ üstte dil seçimi, ☾ / ☀ tema düğmesi ve **?** ile bu kılavuz.
 
+**Kapatma ve açılış** (pencerenin altında):
+
+- **Çarpıya basınca kapanmasın, saatin yanında çalışsın:** Sunucu çalışmaya devam eder. Simgeye tıklayınca pencere gelir; sağ tık → **Çıkış**. **Kapat** düğmesi programı her zaman kapatır.
+- **Windows ile başlat:** Windows açılınca program da açılır (yönetici izni sorulmaz). Sunucu son seferde çalışıyorsa kendiliğinden başlar.
+- **Windows açılışında saatin yanında başlasın:** Yalnız Windows açarken pencere gizli başlar.
+
 ## Yerel isimler {#isimler}
 
 Tabloya her satıra bir cihaz yazın: **İsim**, **IP adresi** ve isteğe bağlı **Not**.

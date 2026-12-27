@@ -24,6 +24,7 @@ Windows bilgisayarınızı yayın ağı için küçük bir DNS sunucusuna çevir
 - 53 numaralı port doluysa kullanan programı söyler (Windows DNS, Internet Bağlantı Paylaşımı / Hyper-V Default Switch, Docker…).
 - **Kullanım kılavuzu:** programda **?** ya da **F1** (internetsiz) · [Türkçe](kilavuz/tr.md) · [English](kilavuz/en.md) · [Deutsch](kilavuz/de.md)
 - **Masaüstüne kısayol oluştur** düğmesi ve başlıkta **Güncellemeleri denetle** bağlantısı; kısayol güncellemeden sonra yeni sürümü gösterir.
+- İsteğe bağlı: çarpıda saatin yanında çalışma, Windows ile başlama ve açılışta gizli başlama.
 - Ayarlar exe'nin yanındaki `DnsSunucu.ini` dosyasında.
 - **Türkçe, English, Deutsch** · koyu / açık tema
 
@@ -53,6 +54,7 @@ Turns your Windows PC into a small DNS server for the broadcast network. Devices
 - If port 53 is taken, it names the program using it (Windows DNS, Internet Connection Sharing / Hyper-V Default Switch, Docker…).
 - **User manual:** **?** or **F1** in the program (offline) · [English](kilavuz/en.md)
 - **Create desktop shortcut** button and **Check for updates** link in the header; the shortcut follows the program after an update.
+- Optional: keep running next to the clock, start with Windows, start hidden.
 - Settings in `DnsSunucu.ini` next to the exe · **Türkçe, English, Deutsch** · dark / light theme
 
 Download the zip from [**Releases**](https://github.com/Technoscope-Tv/dns-server/releases/latest), unzip, run the exe and click **Yes** for administrator rights. No installation needed. Windows 10/11. On the devices: DNS server = the address shown, search domain = `yayin`, NMOS discovery = unicast DNS-SD.
@@ -73,6 +75,7 @@ Macht Ihren Windows-PC zu einem kleinen DNS-Server für das Sendenetz. Geräte n
 - Ist Port 53 belegt, wird das Programm genannt (Windows-DNS, Internetverbindungsfreigabe / Hyper-V Default Switch, Docker…).
 - **Handbuch:** **?** oder **F1** im Programm (offline) · [Deutsch](kilavuz/de.md)
 - Knopf **Desktop-Verknüpfung erstellen** und Link **Nach Updates suchen** im Kopfbereich; die Verknüpfung zeigt nach dem Update auf die neue Version.
+- Optional: neben der Uhr weiterlaufen, mit Windows starten, verborgen starten.
 - Einstellungen in `DnsSunucu.ini` neben der exe · **Türkçe, English, Deutsch** · dunkles / helles Design
 
 Zip unter [**Releases**](https://github.com/Technoscope-Tv/dns-server/releases/latest) herunterladen, entpacken, exe starten und Administratorrechte mit **Ja** bestätigen. Keine Installation nötig. Windows 10/11. In den Geräten: DNS-Server = angezeigte Adresse, Suchdomäne = `yayin`, NMOS-Discovery = Unicast-DNS-SD.

@@ -33,6 +33,12 @@ The program works while it is open and stops when you close it. No installation 
 - **Check for updates:** Looks for a new version right away; see [Updates](#guncelleme).
 - Top right: language, ☾ / ☀ theme button and **?** for this manual.
 
+**Closing and startup** (bottom of the window):
+
+- **Close button keeps it running next to the clock:** The server keeps running. Click the icon to show the window; right-click → **Exit**. The **Close** button always quits.
+- **Start with Windows:** The program opens when Windows starts (no administrator prompt). If the server was running last time, it starts by itself.
+- **At Windows start, stay next to the clock:** The window starts hidden, only when Windows starts it.
+
 ## Local names {#isimler}
 
 Enter one device per row: **Name**, **IP address** and an optional **Note**.
