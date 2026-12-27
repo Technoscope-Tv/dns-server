@@ -35,6 +35,7 @@ Das Programm läuft, solange es geöffnet ist, und stoppt beim Schließen. Keine
 
 **Schließen und Autostart** (unten im Fenster):
 
+- Das Programm öffnet sich nie zweimal: Die Verknüpfung holt das offene Fenster nach vorn.
 - **Schließen: neben der Uhr weiterlaufen:** Der Server läuft weiter. Ein Klick auf das Symbol zeigt das Fenster; Rechtsklick → **Beenden**. Der Knopf **Schließen** beendet immer.
 - **Mit Windows starten:** Das Programm öffnet sich beim Windows-Start (ohne Abfrage der Administratorrechte). Lief der Server zuletzt, startet er von selbst.
 - **Beim Windows-Start neben der Uhr starten:** Das Fenster startet verborgen, nur beim Windows-Start.

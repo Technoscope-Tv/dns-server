@@ -27,8 +27,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Yayın sahası ve NMOS / ST 2110 ağları için DNS sunucusu")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
 
 namespace Technoscope
 {
@@ -1299,6 +1299,20 @@ namespace Technoscope
                 kontrol(AnaForm.TepsiyeGider(CloseReason.UserClosing, true, false, false) && !AnaForm.TepsiyeGider(CloseReason.UserClosing, false, false, false)
                     && !AnaForm.TepsiyeGider(CloseReason.WindowsShutDown, true, false, false) && !AnaForm.TepsiyeGider(CloseReason.ApplicationExitCall, true, false, false)
                     && !AnaForm.TepsiyeGider(CloseReason.UserClosing, true, true, false) && !AnaForm.TepsiyeGider(CloseReason.UserClosing, true, false, true), "Çarpı yalnız seçiliyse saatin yanına küçültür");
+                var eskiKopya = TekKopya.Ad; TekKopya.Ad = "TechnoscopeDnsServer.Test." + Guid.NewGuid().ToString("N");
+                try
+                {
+                    bool yokken = !TekKopya.Goster(), ilk = TekKopya.Al(0), ikinci = TekKopya.Goster(), geldi = TekKopya.Cagrildi() && !TekKopya.Cagrildi();
+                    var tutan = EventWaitHandle.OpenExisting(TekKopya.Ad, EventWaitHandleRights.Modify | EventWaitHandleRights.Synchronize);
+                    TekKopya.Birak();
+                    bool doluyken = !TekKopya.Al(0);
+                    new Thread(() => { Thread.Sleep(700); tutan.Close(); }).Start();
+                    bool sonra = TekKopya.Al(5000);
+                    TekKopya.Birak();
+                    kontrol(yokken && ilk && ikinci && geldi, "Tek kopya: ikinci açılış açık pencereyi çağırır");
+                    kontrol(doluyken && sonra, "Tek kopya: ikincisi açılmaz; güncellemede eskisinin kapanması beklenir");
+                }
+                finally { TekKopya.Ad = eskiKopya; }
                 if (Program.IsAdmin())
                 {
                     var eskiGorev = WindowsBaslat.Gorev; WindowsBaslat.Gorev = "Technoscope DNS Server (test)";
@@ -1489,6 +1503,54 @@ namespace Technoscope
                 MessageBox.Show(f, Dil.T("Kısayol oluşturulamadı:\n", "The shortcut could not be created:\n", "Die Verknüpfung konnte nicht erstellt werden:\n") + ex.Message, baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
+    }
+
+    // ================= Tek kopya =================
+    // Program ikinci kez açılmaz: açık olan kopya adlandırılmış bir olayı tutar, ikinci açılış onu işaretleyip çıkar.
+    static class TekKopya
+    {
+        public static string Ad = "TechnoscopeDnsServer.Goster";
+        static EventWaitHandle olay;
+        [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
+
+        // Açık kopya varsa onu öne çağırır; true: bu kopya açılmamalı
+        public static bool Goster()
+        {
+            try
+            {
+                using (var h = EventWaitHandle.OpenExisting(Ad, EventWaitHandleRights.Modify | EventWaitHandleRights.Synchronize))
+                {
+                    try { AllowSetForegroundWindow(-1); } catch { }
+                    h.Set();
+                }
+                return true;
+            }
+            catch { return false; }
+        }
+
+        // Bu kopyayı tek kopya yapar; başka kopya varsa false. bekle: güncellemede eski program kapanana kadar (ms)
+        public static bool Al(int bekle)
+        {
+            for (var son = DateTime.UtcNow.AddMilliseconds(bekle); ; Thread.Sleep(250))
+            {
+                try
+                {
+                    // Program yönetici olarak çalıştığı için olay bu kullanıcıya açıkça izinli oluşturulur
+                    var izin = new EventWaitHandleSecurity();
+                    izin.AddAccessRule(new EventWaitHandleAccessRule(WindowsIdentity.GetCurrent().User, EventWaitHandleRights.FullControl, AccessControlType.Allow));
+                    bool yeni;
+                    var h = new EventWaitHandle(false, EventResetMode.AutoReset, Ad, out yeni, izin);
+                    if (yeni) { olay = h; return true; }
+                    h.Close();
+                }
+                catch (UnauthorizedAccessException) { }   // başka bir kopyanın olayı
+                catch { return true; }                    // olay hiç kurulamıyorsa program yine açılsın
+                if (DateTime.UtcNow >= son) return false;
+            }
+        }
+
+        public static bool Cagrildi() { return olay != null && olay.WaitOne(0); }
+        public static void Birak() { if (olay != null) { olay.Close(); olay = null; } }
     }
 
     // ================= Windows ile başlat =================
@@ -1825,7 +1887,7 @@ namespace Technoscope
         {
             if (args.Length > 0 && args[0] == "--selftest") return Test.Calistir(args.Length > 1 ? args[1] : "selftest.txt");
             if (args.Length > 0 && args[0] == "--ekran") return EkranGoruntusu(args);
-            if (args.Length == 0 && AnaForm.TepsidekiniGoster()) return 0;   // saatin yanında duran program varsa o açılır
+            if (args.Length == 0 && TekKopya.Goster()) return 0;   // program açıksa ikincisi açılmaz, o pencere öne gelir
             Dil.Yukle(AnaForm.AyarDosyasi);
             if (!IsAdmin())
             {
@@ -1838,6 +1900,13 @@ namespace Technoscope
             Application.SetCompatibleTextRenderingDefault(false);
             Tema.Yukle(AnaForm.AyarDosyasi);
             Acilista = args.Contains(WindowsBaslat.Arg);
+            // Güncellemede yeni sürüm, eskisi kapanırken açılır: onu bekler
+            bool guncelleme = args.Contains("--eskisini-sil");
+            if (!TekKopya.Al(guncelleme ? 15000 : 0) && !guncelleme)
+            {
+                if (!Acilista) TekKopya.Goster();
+                return 0;
+            }
             Guncelleme.EskiyiSil();
             do { Yeniden = false; Application.Run(new AnaForm()); } while (Yeniden);
             return 0;
@@ -1950,7 +2019,7 @@ namespace Technoscope
         // DHCP Sunucusu'ndan gelen isimler
         CheckBox chkDhcp;
         // Kapanış ve açılış
-        CheckBox chkTepsi, chkBaslat, chkSaat; NotifyIcon tepsi; EventWaitHandle goster; System.Windows.Forms.Timer gosterSaat; bool cikiliyor, sonCalisiyor;
+        CheckBox chkTepsi, chkBaslat, chkSaat; NotifyIcon tepsi; bool cikiliyor, sonCalisiyor;
         List<YerelIsim> dhcpIsimler = new List<YerelIsim>();
         HashSet<string> dhcpBilinen = new HashSet<string>();
         DateTime dhcpZaman = DateTime.MinValue, dhcpOkuma = DateTime.MinValue;
@@ -2094,7 +2163,7 @@ namespace Technoscope
 
             zamanlayici = new System.Windows.Forms.Timer { Interval = 300 };
             int tik = 0;
-            zamanlayici.Tick += (o, e) => { KayitlariAl(); if (++tik % 7 == 0) DhcpYenile(false); };
+            zamanlayici.Tick += (o, e) => { if (TekKopya.Cagrildi()) AnaGoster(); KayitlariAl(); if (++tik % 7 == 0) DhcpYenile(false); };
             zamanlayici.Start();
 
             AyarlariYukle();
@@ -2775,7 +2844,6 @@ namespace Technoscope
         // Yalnız kullanıcının çarpısı küçültür: güncelleme, Windows'un kapanması ve dil / tema yenilemesi kapatır
         internal static bool TepsiyeGider(CloseReason neden, bool secili, bool yeniliyor, bool cikis) { return secili && neden == CloseReason.UserClosing && !yeniliyor && !cikis; }
 
-        const string GosterAdi = "TechnoscopeDnsServer.Goster";
         void TepsiyeKucult()
         {
             Hide();
@@ -2787,41 +2855,21 @@ namespace Technoscope
                 tepsi = new NotifyIcon { Icon = Icon ?? SystemIcons.Application, Text = KisaAd, ContextMenuStrip = menu, Visible = true };
                 tepsi.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) AnaGoster(); };
             }
-            if (goster != null) return;
-            // Kısayol yeniden tıklanırsa ikinci bir program açılmaz, bu pencere gelir.
-            // Program yönetici olarak çalıştığı için olay bu kullanıcıya açıkça izinli oluşturulur.
-            try
-            {
-                var izin = new EventWaitHandleSecurity();
-                izin.AddAccessRule(new EventWaitHandleAccessRule(WindowsIdentity.GetCurrent().User, EventWaitHandleRights.FullControl, AccessControlType.Allow));
-                bool yeni;
-                goster = new EventWaitHandle(false, EventResetMode.AutoReset, GosterAdi, out yeni, izin);
-            }
-            catch { return; }
-            gosterSaat = new System.Windows.Forms.Timer { Interval = 300 };
-            gosterSaat.Tick += (o, e) => { if (goster != null && goster.WaitOne(0)) AnaGoster(); };
-            gosterSaat.Start();
         }
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
         void AnaGoster()
         {
             Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate(); TepsiKaldir();
+            try { SetForegroundWindow(Handle); } catch { }
         }
         void TepsiKaldir()
         {
-            if (gosterSaat != null) { gosterSaat.Dispose(); gosterSaat = null; }
-            if (goster != null) { goster.Close(); goster = null; }
             if (tepsi == null) return;
             var menu = tepsi.ContextMenuStrip;
             tepsi.Visible = false; tepsi.Dispose(); tepsi = null;
             if (menu != null && IsHandleCreated && !IsDisposed) BeginInvoke((Action)menu.Dispose);   // menü kendi tıklaması bitmeden atılmasın
         }
-        internal static bool TepsidekiniGoster()
-        {
-            try { using (var h = EventWaitHandle.OpenExisting(GosterAdi, EventWaitHandleRights.Modify | EventWaitHandleRights.Synchronize)) h.Set(); return true; }
-            catch { return false; }
-        }
-
         void BaslatAyarla()
         {
             if (yukleniyor) return;
